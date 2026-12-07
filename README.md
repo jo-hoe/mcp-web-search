@@ -14,6 +14,23 @@ tool, `web_search`. The tool forwards your query to **any OpenAI-compatible
 - Dependencies kept minimal: the official MCP SDK and `zod` (used by the SDK for
   typed tool schemas).
 
+## What to expect from different backends
+
+The answer quality depends entirely on whether the backend model actually searches the
+web — this server only forwards the query and formats whatever comes back.
+
+- **Search-native backends (e.g. Perplexity `sonar`): great.** These models search live
+  and return a `citations` array (and often `search_results`), which this server renders
+  into a `### Sources` list and inline `[[n](url)]` links.
+- **Standard OpenAI chat models (e.g. `gpt-4o`): poor for this use case.** A plain
+  `/chat/completions` call with a general model does **not** search the web or return
+  citations — it answers only from training data, so results are stale and sourceless. To
+  search via OpenAI you need a search-specific model (e.g. `gpt-5-search-api`) or the
+  Responses API, which is outside the chat-completions shape this server targets.
+
+In short: point this server at a backend whose model performs retrieval, or you get a
+plain, uncited answer.
+
 ## Install / run
 
 ```bash
@@ -268,23 +285,6 @@ flowchart TD
 With such a backend, the `recency` and `domains` arguments map to the
 `search_recency_filter` and `search_domain_filter` request fields that search models
 commonly understand.
-
-## What to expect from different backends
-
-The answer quality depends entirely on whether the backend model actually searches the
-web — this server only forwards the query and formats whatever comes back.
-
-- **Search-native backends (e.g. Perplexity `sonar`): great.** These models search live
-  and return a `citations` array (and often `search_results`), which this server renders
-  into a `### Sources` list and inline `[[n](url)]` links.
-- **Standard OpenAI chat models (e.g. `gpt-4o`): poor for this use case.** A plain
-  `/chat/completions` call with a general model does **not** search the web or return
-  citations — it answers only from training data, so results are stale and sourceless. To
-  search via OpenAI you need a search-specific model (e.g. `gpt-5-search-api`) or the
-  Responses API, which is outside the chat-completions shape this server targets.
-
-In short: point this server at a backend whose model performs retrieval, or you get a
-plain, uncited answer.
 
 ## Development
 
