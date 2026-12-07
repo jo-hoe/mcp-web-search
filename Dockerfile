@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- builder: full toolchain, compiles TypeScript to dist/ ----
-FROM node:22-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 
 # Install dependencies against the lockfile first (better layer caching).
@@ -16,7 +16,7 @@ RUN npm run build \
 
 # ---- runtime: distroless, non-root, no shell ----
 # Pinned by digest for reproducibility; Dependabot bumps the digest.
-FROM gcr.io/distroless/nodejs22-debian12:nonroot@sha256:13593b7570658e8477de39e2f4a1dd25db2f836d68a0ba771251572d23bb4f8e
+FROM gcr.io/distroless/nodejs24-debian12:nonroot@sha256:14d42e2511532589a7c7e01a753667a74fcc96266e137e8125006b87b0c32d0a
 WORKDIR /app
 
 # Copy only what the server needs to run.
