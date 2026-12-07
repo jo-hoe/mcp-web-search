@@ -6,4 +6,8 @@ dist/
 .DS_Store
 coverage/
 *.tsbuildinfo
-.claude/
+# Ignore local Claude state, but keep shared agent definitions in the repo.
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/*.md
