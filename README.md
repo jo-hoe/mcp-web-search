@@ -1,8 +1,41 @@
-# mcp-websearch
+# @jo-hoe/mcp-websearch
+
+[![npm version](https://img.shields.io/npm/v/@jo-hoe/mcp-websearch.svg)](https://www.npmjs.com/package/@jo-hoe/mcp-websearch)
+[![npm downloads](https://img.shields.io/npm/dm/@jo-hoe/mcp-websearch.svg)](https://www.npmjs.com/package/@jo-hoe/mcp-websearch)
+[![CI](https://github.com/jo-hoe/mcp-websearch/actions/workflows/ci.yml/badge.svg)](https://github.com/jo-hoe/mcp-websearch/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@jo-hoe/mcp-websearch.svg)](./LICENSE)
 
 A small, generic **stdio [MCP](https://modelcontextprotocol.io) server** that exposes a single
 tool, `web_search`. The tool forwards your query to **any OpenAI-compatible
 `/chat/completions` endpoint** and returns a concise, citation-enriched markdown answer.
+
+Published on npm as **`@jo-hoe/mcp-websearch`** — run it with zero install via `npx`.
+
+## Quick start
+
+Point your MCP client at the package and give it a search-capable backend. For Claude Code or
+any client that reads `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "npx",
+      "args": ["-y", "@jo-hoe/mcp-websearch"],
+      "env": {
+        "SEARCH_BASE_URL": "https://api.perplexity.ai",
+        "SEARCH_API_KEY": "${SEARCH_API_KEY}",
+        "SEARCH_MODEL": "sonar"
+      }
+    }
+  }
+}
+```
+
+That's it — the client launches the server on demand. The example uses Perplexity's `sonar`
+(a search-native model); see [What to expect from different backends](#what-to-expect-from-different-backends)
+for why the backend choice matters, and [MCP client configuration](#mcp-client-configuration)
+for more clients and key-handling options.
 
 ---
 
@@ -35,6 +68,13 @@ plain, uncited answer.
 
 ```bash
 npx @jo-hoe/mcp-websearch
+```
+
+Or install it globally and run the `mcp-websearch` command directly:
+
+```bash
+npm install -g @jo-hoe/mcp-websearch
+mcp-websearch
 ```
 
 The server communicates over stdio and is meant to be launched by an MCP client,
