@@ -4,6 +4,14 @@
   "description": "Generic stdio MCP server exposing a web_search tool backed by any OpenAI-compatible /chat/completions endpoint.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jo-hoe/mcp-websearch.git"
+  },
+  "homepage": "https://github.com/jo-hoe/mcp-websearch#readme",
+  "bugs": {
+    "url": "https://github.com/jo-hoe/mcp-websearch/issues"
+  },
   "bin": {
     "mcp-websearch": "dist/index.js"
   },
