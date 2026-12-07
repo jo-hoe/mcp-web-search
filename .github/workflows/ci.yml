@@ -53,11 +53,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          # Trusted publishing (OIDC) needs npm >= 11.5.1, which ships with
+          # Node >= 22.14; Node 24 satisfies it comfortably.
+          node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm ci
       - run: npm run build
+      # No NODE_AUTH_TOKEN: the npm CLI auto-detects the GitHub OIDC environment
+      # and authenticates via the trusted publisher configured on npmjs.com.
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

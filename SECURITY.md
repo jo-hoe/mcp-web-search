@@ -2,7 +2,7 @@
 
 ## Trust model
 
-`mcp-web-search` sits between three parties:
+`mcp-websearch` sits between three parties:
 
 - **The operator** configures the backend via environment variables
   (`SEARCH_BASE_URL`, `SEARCH_API_KEY`, …) and is trusted. The server performs no

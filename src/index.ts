@@ -6,7 +6,7 @@ import { loadConfig } from "./config.js";
 import { registerWebSearchTool } from "./tool.js";
 import { ConfigError } from "./errors.js";
 
-const SERVER_INFO = { name: "mcp-web-search", version: "0.1.0" } as const;
+const SERVER_INFO = { name: "mcp-websearch", version: "0.1.0" } as const;
 
 async function main(): Promise<void> {
   const config = loadConfig();
@@ -21,7 +21,7 @@ main().catch((error: unknown) => {
   const message =
     error instanceof ConfigError
       ? error.message
-      : `Failed to start mcp-web-search: ${String(error)}`;
+      : `Failed to start mcp-websearch: ${String(error)}`;
   // stderr only: stdout is reserved for the MCP stdio protocol.
   process.stderr.write(`${message}\n`);
   process.exit(1);

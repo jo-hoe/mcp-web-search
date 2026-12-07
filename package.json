@@ -1,11 +1,11 @@
 {
-  "name": "mcp-web-search",
+  "name": "mcp-websearch",
   "version": "0.1.0",
   "description": "Generic stdio MCP server exposing a web_search tool backed by any OpenAI-compatible /chat/completions endpoint.",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "mcp-web-search": "dist/index.js"
+    "mcp-websearch": "dist/index.js"
   },
   "files": [
     "dist",

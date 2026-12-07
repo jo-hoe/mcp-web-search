@@ -1,4 +1,4 @@
-# mcp-web-search
+# mcp-websearch
 
 A small, generic **stdio [MCP](https://modelcontextprotocol.io) server** that exposes a single
 tool, `web_search`. The tool forwards your query to **any OpenAI-compatible
@@ -17,11 +17,41 @@ tool, `web_search`. The tool forwards your query to **any OpenAI-compatible
 ## Install / run
 
 ```bash
-npx mcp-web-search
+npx mcp-websearch
 ```
 
 The server communicates over stdio and is meant to be launched by an MCP client,
 not run interactively.
+
+### Run from source (without npm)
+
+To use the server from a local checkout — e.g. before a release, or to run a
+development build:
+
+```bash
+git clone https://github.com/jo-hoe/mcp-websearch.git
+cd mcp-websearch
+npm install
+npm run build
+```
+
+Then point your MCP client at the built entry with `node` instead of `npx`:
+
+```json
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "node",
+      "args": ["/absolute/path/to/mcp-websearch/dist/index.js"],
+      "env": {
+        "SEARCH_BASE_URL": "https://api.example.com/v1",
+        "SEARCH_API_KEY": "sk-...",
+        "SEARCH_MODEL": "your-model"
+      }
+    }
+  }
+}
+```
 
 ## Configuration (environment variables)
 
@@ -79,7 +109,7 @@ checked first):
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-web-search"],
+      "args": ["-y", "mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
         "SEARCH_API_KEY": "sk-...",
@@ -99,7 +129,7 @@ Add to Cline's MCP settings (`cline_mcp_settings.json`):
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-web-search"],
+      "args": ["-y", "mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
         "SEARCH_API_KEY": "sk-...",
@@ -117,7 +147,7 @@ Add to Cline's MCP settings (`cline_mcp_settings.json`):
 ```mermaid
 flowchart LR
     client["MCP client"]
-    subgraph server["mcp-web-search (stdio)"]
+    subgraph server["mcp-websearch (stdio)"]
         direction LR
         rb["request-builder<br/>build JSON body<br/>(omit absent optionals)"]
         hc["http-client<br/>POST + retry"]
@@ -172,7 +202,7 @@ flowchart TD
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-web-search"],
+      "args": ["-y", "mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.perplexity.ai",
         "SEARCH_API_KEY": "your-perplexity-key",
@@ -230,6 +260,22 @@ Unit tests mock HTTP by injecting a stub `fetch` (and a no-op `sleep`) into the 
 **no real network**. Each test name states the behaviour it pins. One opt-in **live
 integration test** performs a real call and **auto-skips** unless both `SEARCH_BASE_URL`
 and `SEARCH_API_KEY` are set.
+
+## Releasing
+
+Releases are published to npm by CI. To cut one, push a version tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The tag triggers the `publish` job in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml),
+which runs after lint and tests pass and publishes to npm with
+[provenance](https://docs.npmjs.com/generating-provenance-statements). Authentication uses
+npm **trusted publishing** (OIDC) — there is no long-lived token in the repository; the
+package must have a trusted publisher configured on npmjs.com pointing at this repo and
+workflow.
 
 ## License
 
