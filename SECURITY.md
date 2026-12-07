@@ -87,8 +87,12 @@ sensitive data in error bodies, treat the tool's error text accordingly.
 
 - GitHub Actions are pinned to commit SHAs.
 - CI runs on `pull_request` (no secrets, no write token) so untrusted PR code never runs
-  with privileges. The npm publish job runs only on `v*` tags, with `id-token: write`
-  scoped to that job and `--provenance`.
+  with privileges. The npm release job runs only on `v*` tags, with `id-token: write` scoped to
+  that job. It uses npm **trusted publishing** (OIDC — no long-lived token) and only **stages**
+  the release (`npm stage publish --provenance`); a maintainer must approve it with 2FA before it
+  is publicly installable. The trusted publisher grants the staged-publish permission only —
+  direct `npm publish` is disabled — so a compromised workflow cannot publish to the public
+  registry on its own.
 - The Dependabot auto-merge workflow uses `pull_request_target` but does **not** check
   out or execute PR code; it only reads update metadata and enables GitHub auto-merge.
   Auto-merge still requires the CI checks to pass — **enable branch protection on `main`
