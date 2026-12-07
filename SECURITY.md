@@ -19,7 +19,48 @@
   never included in error messages or structured content.
 - Startup/configuration errors name the environment *variable* to set, never its value.
 - The published npm tarball ships only `dist/`, `README.md`, and `LICENSE` — no source,
-  tests, or local env files.
+  tests, or local env files. The Docker image bakes in no secret — the key is supplied at
+  `docker run` time.
+
+### How to provide the API key (best → simplest)
+
+The server only reads `SEARCH_API_KEY` from its environment; how that value gets there is
+up to you. In rough order of preference:
+
+1. **Client environment-variable interpolation.** Most MCP clients can expand a variable
+   so the literal key never lives in the committed config file:
+   - VS Code / Cline: `"SEARCH_API_KEY": "${env:SEARCH_API_KEY}"`
+   - Generic `${SEARCH_API_KEY}` where supported.
+
+   The real key then lives in your shell profile or OS environment. **Support varies by
+   client** — if a client does *not* expand the reference, the literal string is sent
+   as-is and the request fails, which is a safe, obvious failure.
+2. **OS keychain / secret manager, injected at launch.** Keep the key in a managed store
+   and inject it only for the server process, never on disk in cleartext:
+   - 1Password CLI: `op run -- npx mcp-websearch` (with `SEARCH_API_KEY=op://vault/item/field`)
+   - Doppler: `doppler run -- npx mcp-websearch`
+   - HashiCorp Vault, AWS Secrets Manager / SSM, etc.
+3. **A git-ignored env file.** A `.env` loaded by your shell/direnv, or Docker's
+   `--env-file`. Same plaintext-at-rest tradeoff as an inline value, but centralized and
+   kept out of version control.
+4. **Inline value in the config `env` block** (`"SEARCH_API_KEY": "sk-..."`). Simplest,
+   and the conventional MCP default, but it is **plaintext at rest** — only acceptable if
+   the config file is never committed and is readable only by you.
+
+### Docker specifics
+
+- Prefer `docker run --env-file key.env` (git-ignored) or Docker/Compose **secrets** over
+  inline `-e SEARCH_API_KEY=...`, which is visible in `docker inspect` and your shell
+  history.
+- **Never** put the key in the image: no `ENV SEARCH_API_KEY=` and no `COPY .env` — image
+  layers are permanent and anyone who can pull the image can read them. This project's
+  `.dockerignore` excludes `.env*` for that reason.
+
+### General
+
+- Use a **scoped, rotatable** key with least privilege, so a leak is cheap to revoke.
+- Never commit a config file or `.env` containing a real key; `chmod 600` local secret
+  files.
 
 ## Backend-supplied content
 

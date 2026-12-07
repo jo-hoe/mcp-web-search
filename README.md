@@ -45,13 +45,59 @@ Then point your MCP client at the built entry with `node` instead of `npx`:
       "args": ["/absolute/path/to/mcp-websearch/dist/index.js"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
-        "SEARCH_API_KEY": "sk-...",
+        "SEARCH_API_KEY": "${SEARCH_API_KEY}",
         "SEARCH_MODEL": "your-model"
       }
     }
   }
 }
 ```
+
+### Run with Docker
+
+A distroless image is published to the GitHub Container Registry. The server speaks over
+stdio, so run it with stdin attached (`-i`) and supply configuration via environment
+variables:
+
+```bash
+docker run -i --rm \
+  -e SEARCH_BASE_URL=https://api.example.com/v1 \
+  -e SEARCH_API_KEY="$SEARCH_API_KEY" \
+  -e SEARCH_MODEL=your-model \
+  ghcr.io/jo-hoe/mcp-websearch
+```
+
+To launch it from an MCP client, use `docker` as the command:
+
+```json
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "SEARCH_BASE_URL",
+        "-e", "SEARCH_API_KEY",
+        "-e", "SEARCH_MODEL",
+        "ghcr.io/jo-hoe/mcp-websearch"
+      ],
+      "env": {
+        "SEARCH_BASE_URL": "https://api.example.com/v1",
+        "SEARCH_API_KEY": "${SEARCH_API_KEY}",
+        "SEARCH_MODEL": "your-model"
+      }
+    }
+  }
+}
+```
+
+> Passing `-e SEARCH_API_KEY` (name only) forwards the value from the client's `env` block
+> without baking it into the `args`. For other ways to supply the key — `--env-file`,
+> Docker secrets, secret managers — see
+> [SECURITY.md](./SECURITY.md#docker-specifics). The image never contains a key.
+
+To build the image locally instead of pulling it, see [Run from source](#run-from-source-without-npm)
+and `docker build -t mcp-websearch .`.
 
 ## Configuration (environment variables)
 
@@ -112,13 +158,19 @@ checked first):
       "args": ["-y", "mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
-        "SEARCH_API_KEY": "sk-...",
+        "SEARCH_API_KEY": "${SEARCH_API_KEY}",
         "SEARCH_MODEL": "your-model"
       }
     }
   }
 }
 ```
+
+> **API key:** the example uses `${SEARCH_API_KEY}` so the real key lives in your
+> environment, not in the committed config. Clients that support variable interpolation
+> expand it at launch; otherwise substitute the literal key. See
+> [SECURITY.md](./SECURITY.md#how-to-provide-the-api-key-best--simplest) for the full set
+> of options (secret managers, env files, Docker secrets).
 
 ### Cline (VS Code)
 
@@ -132,7 +184,7 @@ Add to Cline's MCP settings (`cline_mcp_settings.json`):
       "args": ["-y", "mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
-        "SEARCH_API_KEY": "sk-...",
+        "SEARCH_API_KEY": "${env:SEARCH_API_KEY}",
         "SEARCH_MODEL": "your-model"
       }
     }
