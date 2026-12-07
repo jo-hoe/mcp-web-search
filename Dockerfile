@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- builder: full toolchain, compiles TypeScript to dist/ ----
-FROM node:22-bookworm-slim AS builder
+FROM node:26-bookworm-slim AS builder
 WORKDIR /app
 
 # Install dependencies against the lockfile first (better layer caching).
