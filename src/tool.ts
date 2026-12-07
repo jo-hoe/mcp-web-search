@@ -10,7 +10,7 @@ import type { Config, SearchInput, SearchResult } from "./types.js";
 
 /**
  * Input schema. Each field maps 1:1 to {@link SearchInput} with an exact type;
- * `recency` is a closed enum, not a free-form string (SR-2..SR-5, SR-19).
+ * `recency` is a closed enum, not a free-form string.
  */
 const inputSchema = {
   query: z.string().min(1).describe("The search query."),
@@ -95,7 +95,7 @@ function toErrorResult(error: unknown): CallToolResult {
 /**
  * Registers the read-only `web_search` tool on the given server, wiring the
  * typed input/output schemas and the MCP annotations (`readOnlyHint`,
- * `openWorldHint`) that describe its behaviour (SR-19).
+ * `openWorldHint`) that describe its behaviour.
  */
 export function registerWebSearchTool(server: McpServer, config: Config): void {
   server.registerTool(

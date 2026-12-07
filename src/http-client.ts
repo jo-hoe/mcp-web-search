@@ -19,12 +19,12 @@ export interface HttpDeps {
 const defaultSleep: SleepFn = (ms) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-/** HTTP 429 and any 5xx are retryable; other statuses are not (SR-13, SR-17). */
+/** HTTP 429 and any 5xx are retryable; other statuses are not. */
 function isRetryableStatus(status: number): boolean {
   return status === 429 || status >= 500;
 }
 
-/** Exponential backoff for attempt `n` (0-based), capped (SR-17). */
+/** Exponential backoff for attempt `n` (0-based), capped. */
 function backoffMs(attempt: number): number {
   return Math.min(BACKOFF_BASE_MS * 2 ** attempt, BACKOFF_CAP_MS);
 }
@@ -45,7 +45,7 @@ function parseRetryAfter(header: string | null): number | undefined {
   return Number.isNaN(dateMs) ? undefined : Math.max(0, dateMs - Date.now());
 }
 
-/** Delay before the next attempt: honour Retry-After when parseable (SR-17). */
+/** Delay before the next attempt: honour Retry-After when parseable. */
 function nextDelayMs(response: Response, attempt: number): number {
   return parseRetryAfter(response.headers.get("retry-after")) ?? backoffMs(attempt);
 }
@@ -114,7 +114,7 @@ async function attemptOnce(
  * POSTs the request body to the chat-completions endpoint with up to
  * {@link MAX_ATTEMPTS} attempts, retrying on 429/5xx/network errors with capped
  * exponential backoff (honouring `Retry-After`). Non-retryable errors surface
- * immediately; exhausting retries raises the last error (SR-10, SR-13..SR-17).
+ * immediately; exhausting retries raises the last error.
  */
 export async function postChatCompletion(
   config: Config,

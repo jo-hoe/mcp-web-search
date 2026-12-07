@@ -14,7 +14,7 @@ function completion(overrides: Record<string, unknown>): Record<string, unknown>
 }
 
 describe("search (orchestration)", () => {
-  it("SR-9: structured content carries answer, citations, and model", async () => {
+  it("structured content carries answer, citations, and model", async () => {
     const stub = stubFetch([
       jsonResponse(
         completion({
@@ -41,7 +41,7 @@ describe("search (orchestration)", () => {
     assert.equal(result.structured.answer, result.markdown);
   });
 
-  it("SR-9: usage metadata is present when the response includes a usage block", async () => {
+  it("usage metadata is present when the response includes a usage block", async () => {
     const stub = stubFetch([
       jsonResponse(
         completion({
@@ -62,7 +62,7 @@ describe("search (orchestration)", () => {
     });
   });
 
-  it("SR-9: usage metadata is absent when the response has no usage block", async () => {
+  it("usage metadata is absent when the response has no usage block", async () => {
     const stub = stubFetch([jsonResponse(completion({}))]);
 
     const result = await runSearch(TEST_CONFIG, { query: "q" }, {
@@ -73,7 +73,7 @@ describe("search (orchestration)", () => {
     assert.equal(result.usage, undefined);
   });
 
-  it("SR-9: model is absent from structured content when the response omits it", async () => {
+  it("model is absent from structured content when the response omits it", async () => {
     const stub = stubFetch([
       jsonResponse({ choices: [{ message: { content: "Answer." } }] }),
     ]);
@@ -86,7 +86,7 @@ describe("search (orchestration)", () => {
     assert.equal(result.structured.model, undefined);
   });
 
-  it("SR-15: a malformed response (missing message content) raises a clear SearchError", async () => {
+  it("a malformed response (missing message content) raises a clear SearchError", async () => {
     const stub = stubFetch([jsonResponse({ choices: [{ message: {} }] })]);
 
     await assert.rejects(
@@ -99,7 +99,7 @@ describe("search (orchestration)", () => {
     );
   });
 
-  it("SR-15: a non-JSON response body raises a clear SearchError", async () => {
+  it("a non-JSON response body raises a clear SearchError", async () => {
     const stub = stubFetch([textResponse("<html>not json</html>", { status: 200 })]);
 
     await assert.rejects(

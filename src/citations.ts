@@ -6,7 +6,7 @@ import type {
   InterpretedAnswer,
 } from "./types.js";
 
-/** Matches a whole bracketed integer marker, e.g. `[1]` or `[10]` (SR-7). */
+/** Matches a whole bracketed integer marker, e.g. `[1]` or `[10]`. */
 const MARKER_PATTERN = /\[(\d+)\]/g;
 
 const SOURCES_HEADING = "### Sources";
@@ -76,7 +76,7 @@ function renderSources(items: readonly { label: string; url: string }[]): string
   return `${SOURCES_HEADING}\n${lines.join("\n")}`;
 }
 
-/** Renders the Sources block for structured citations (title or url label) (SR-6). */
+/** Renders the Sources block for structured citations (title or url label). */
 function renderStructuredSources(citations: readonly Citation[]): string {
   return renderSources(
     citations.map((citation) => ({
@@ -86,7 +86,7 @@ function renderStructuredSources(citations: readonly Citation[]): string {
   );
 }
 
-/** Renders the Sources block for plain urls as `n. [url](url)` (SR-7). */
+/** Renders the Sources block for plain urls as `n. [url](url)`. */
 function renderPlainUrlSources(urls: readonly string[]): string {
   return renderSources(urls.map((url) => ({ label: url, url })));
 }
@@ -94,7 +94,7 @@ function renderPlainUrlSources(urls: readonly string[]): string {
 /**
  * Rewrites each inline `[n]` marker to `[[n](url)]`, mapping marker `n`
  * (1-based) to the nth url. Markers with no corresponding url are left intact.
- * Matching whole integers keeps `[1]` from corrupting `[10]`/`[11]` (SR-7).
+ * Matching whole integers keeps `[1]` from corrupting `[10]`/`[11]`.
  */
 function rewriteMarkers(answer: string, urls: readonly string[]): string {
   return answer.replace(MARKER_PATTERN, (match, digits: string) => {
@@ -145,9 +145,9 @@ function interpretPlainUrls(
 /**
  * Interprets a completion into an answer plus citations.
  *
- * Checks the structured shape first (SR-6), then plain-url (SR-7); when neither
+ * Checks the structured shape first, then plain-url; when neither
  * is present, returns the raw answer with no Sources and an empty citation list
- * (SR-8).
+ *.
  */
 export function interpretResponse(
   answer: string,

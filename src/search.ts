@@ -19,7 +19,7 @@ async function parseJson(response: Response): Promise<ChatCompletionResponse> {
   }
 }
 
-/** Extracts the assistant message content, or raises if it is missing (SR-15). */
+/** Extracts the assistant message content, or raises if it is missing. */
 function extractAnswer(response: ChatCompletionResponse): string {
   const content = response.choices?.[0]?.message?.content;
   if (typeof content !== "string") {
@@ -30,7 +30,7 @@ function extractAnswer(response: ChatCompletionResponse): string {
   return content;
 }
 
-/** Extracts a well-formed usage block, or `undefined` when absent (SR-9). */
+/** Extracts a well-formed usage block, or `undefined` when absent. */
 function extractUsage(response: ChatCompletionResponse): Usage | undefined {
   const usage = response.usage;
   if (!isRecord(usage)) {
@@ -67,7 +67,7 @@ function buildResult(
 /**
  * Runs a single search end to end: build the request body, POST it (with
  * retries), then interpret the completion into markdown + structured content
- * and optional usage metadata (SR-9, SR-15).
+ * and optional usage metadata.
  */
 export async function runSearch(
   config: Config,

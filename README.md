@@ -133,7 +133,7 @@ flowchart LR
     res -->|"tool result"| client
 ```
 
-### Retry / backoff (SR-16, SR-17)
+### Retry / backoff
 
 Up to **3 attempts**, retrying on HTTP 429, any 5xx, and network/timeout errors with
 capped exponential backoff (honouring a parseable `Retry-After` header). Other 4xx
@@ -150,7 +150,7 @@ flowchart TD
     wait --> start
 ```
 
-### Citation interpretation (SR-6, SR-7, SR-8)
+### Citation interpretation
 
 ```mermaid
 flowchart TD
@@ -161,10 +161,11 @@ flowchart TD
     p -->|"no"| none["raw answer<br/>no Sources, empty list"]
 ```
 
-## Backend example: a Perplexity model behind an OpenAI-compatible proxy
+## Backend example: a Perplexity search model
 
-> This is an **example only**, not a default. The server hardcodes no vendor. Here a
-> proxy exposes a Perplexity search model through the OpenAI chat-completions shape.
+> This is an **example only**, not a default — the server hardcodes no vendor. It works
+> with any endpoint that speaks the OpenAI `/chat/completions` shape. Perplexity's API is
+> OpenAI-compatible, so its search models (e.g. `sonar`) can be used directly.
 
 ```json
 {
@@ -173,8 +174,8 @@ flowchart TD
       "command": "npx",
       "args": ["-y", "mcp-web-search"],
       "env": {
-        "SEARCH_BASE_URL": "https://your-proxy.example.com/openai/v1",
-        "SEARCH_API_KEY": "proxy-token",
+        "SEARCH_BASE_URL": "https://api.perplexity.ai",
+        "SEARCH_API_KEY": "your-perplexity-key",
         "SEARCH_MODEL": "sonar"
       }
     }
@@ -185,6 +186,23 @@ flowchart TD
 With such a backend, the `recency` and `domains` arguments map to the
 `search_recency_filter` and `search_domain_filter` request fields that search models
 commonly understand.
+
+## What to expect from different backends
+
+The answer quality depends entirely on whether the backend model actually searches the
+web — this server only forwards the query and formats whatever comes back.
+
+- **Search-native backends (e.g. Perplexity `sonar`): great.** These models search live
+  and return a `citations` array (and often `search_results`), which this server renders
+  into a `### Sources` list and inline `[[n](url)]` links.
+- **Standard OpenAI chat models (e.g. `gpt-4o`): poor for this use case.** A plain
+  `/chat/completions` call with a general model does **not** search the web or return
+  citations — it answers only from training data, so results are stale and sourceless. To
+  search via OpenAI you need a search-specific model (e.g. `gpt-5-search-api`) or the
+  Responses API, which is outside the chat-completions shape this server targets.
+
+In short: point this server at a backend whose model performs retrieval, or you get a
+plain, uncited answer.
 
 ## Development
 
@@ -209,37 +227,9 @@ npm run build # tsc → dist/
 ### Testing approach
 
 Unit tests mock HTTP by injecting a stub `fetch` (and a no-op `sleep`) into the code —
-**no real network**. Each test name references the acceptance-criterion ID it covers.
-One opt-in **live integration test** performs a real call and **auto-skips** unless both
-`SEARCH_BASE_URL` and `SEARCH_API_KEY` are set.
-
-## Traceability (spec criteria → tests)
-
-Each acceptance criterion from the specification has a stable ID (`SR-n`) and is pinned
-by at least one test whose name begins with that ID.
-
-| ID    | Criterion                                                        | Test file(s)                 |
-| ----- | ---------------------------------------------------------------- | ---------------------------- |
-| SR-1  | Required-only call omits optional fields                         | `request-builder.test.ts`    |
-| SR-2  | `max_tokens` present/absent                                      | `request-builder.test.ts`    |
-| SR-3  | `recency` → `search_recency_filter`                              | `request-builder.test.ts`    |
-| SR-4  | `domains` → `search_domain_filter`                               | `request-builder.test.ts`    |
-| SR-5  | Per-call `model` override vs. configured default                 | `request-builder.test.ts`    |
-| SR-6  | Structured citations + title→url fallback                        | `citations.test.ts`          |
-| SR-7  | Plain-url rewrite + whole-integer rule + untouched markers       | `citations.test.ts`          |
-| SR-8  | No citations → raw answer, no Sources, empty list                | `citations.test.ts`          |
-| SR-9  | Structured content + usage present/absent                        | `search.test.ts`             |
-| SR-10 | Headers + URL                                                    | `http-client.test.ts`        |
-| SR-11 | Missing API key / base URL                                       | `config.test.ts`             |
-| SR-12 | No model anywhere → config error                                 | `request-builder.test.ts`    |
-| SR-13 | Non-retryable 4xx surfaced, not retried                          | `http-client.test.ts`        |
-| SR-14 | Network error → clear error                                      | `http-client.test.ts`        |
-| SR-15 | Malformed response → clear error                                 | `search.test.ts`             |
-| SR-16 | Retry 500→success; three 500s exhaust                            | `http-client.test.ts`        |
-| SR-17 | Retry triggers + backoff + Retry-After                           | `http-client.test.ts`        |
-| SR-18 | System-prompt override + default                                 | `request-builder.test.ts`, `config.test.ts` |
-| SR-19 | Annotations + description steer + schemas                        | `tool.test.ts`               |
-| SR-20 | Live test auto-skips unless env set                              | `live.integration.test.ts`   |
+**no real network**. Each test name states the behaviour it pins. One opt-in **live
+integration test** performs a real call and **auto-skips** unless both `SEARCH_BASE_URL`
+and `SEARCH_API_KEY` are set.
 
 ## License
 

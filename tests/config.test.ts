@@ -8,7 +8,7 @@ import { DEFAULT_SYSTEM_PROMPT } from "../src/constants.js";
 const BASE = { [ENV.baseUrl]: "https://api.example.test/v1", [ENV.apiKey]: "key" };
 
 describe("config", () => {
-  it("SR-11: missing SEARCH_API_KEY raises a clear error naming the variable", () => {
+  it("missing SEARCH_API_KEY raises a clear error naming the variable", () => {
     const env = { [ENV.baseUrl]: "https://api.example.test" };
     assert.throws(() => loadConfig(env), (error: unknown) => {
       assert.ok(error instanceof ConfigError);
@@ -17,7 +17,7 @@ describe("config", () => {
     });
   });
 
-  it("SR-11: missing SEARCH_BASE_URL raises a clear error naming the variable", () => {
+  it("missing SEARCH_BASE_URL raises a clear error naming the variable", () => {
     const env = { [ENV.apiKey]: "key" };
     assert.throws(() => loadConfig(env), (error: unknown) => {
       assert.ok(error instanceof ConfigError);
@@ -26,17 +26,17 @@ describe("config", () => {
     });
   });
 
-  it("SR-18: uses the default system prompt when SEARCH_SYSTEM_PROMPT is unset", () => {
+  it("uses the default system prompt when SEARCH_SYSTEM_PROMPT is unset", () => {
     const config = loadConfig({ ...BASE });
     assert.equal(config.systemPrompt, DEFAULT_SYSTEM_PROMPT);
   });
 
-  it("SR-18: SEARCH_SYSTEM_PROMPT overrides the default system prompt", () => {
+  it("SEARCH_SYSTEM_PROMPT overrides the default system prompt", () => {
     const config = loadConfig({ ...BASE, [ENV.systemPrompt]: "Custom." });
     assert.equal(config.systemPrompt, "Custom.");
   });
 
-  it("SR-12: SEARCH_MODEL is optional at load time (absence is allowed here)", () => {
+  it("SEARCH_MODEL is optional at load time (absence is allowed here)", () => {
     const config = loadConfig({ ...BASE });
     assert.equal(config.defaultModel, undefined);
   });

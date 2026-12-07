@@ -28,23 +28,23 @@ function registeredTool(): RegisteredTools[string] {
 }
 
 describe("tool registration", () => {
-  it("SR-19: registers a tool named 'web_search'", () => {
+  it("registers a tool named 'web_search'", () => {
     assert.doesNotThrow(() => registeredTool());
   });
 
-  it("SR-19: the tool is annotated read-only and open-world", () => {
+  it("the tool is annotated read-only and open-world", () => {
     const tool = registeredTool();
     assert.equal(tool.annotations?.readOnlyHint, true);
     assert.equal(tool.annotations?.openWorldHint, true);
   });
 
-  it("SR-19: the description steers toward time-sensitive / post-cutoff questions", () => {
+  it("the description steers toward time-sensitive / post-cutoff questions", () => {
     const tool = registeredTool();
     const description = tool.description ?? "";
     assert.match(description, /time-sensitive|post-training-cutoff|up-to-date/i);
   });
 
-  it("SR-19: the tool declares input and output schemas", () => {
+  it("the tool declares input and output schemas", () => {
     const tool = registeredTool();
     assert.ok(tool.inputSchema, "expected an input schema");
     assert.ok(tool.outputSchema, "expected an output schema");
