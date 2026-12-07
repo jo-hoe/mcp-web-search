@@ -23,19 +23,21 @@ any client that reads `.mcp.json`:
       "command": "npx",
       "args": ["-y", "@jo-hoe/mcp-websearch"],
       "env": {
-        "SEARCH_BASE_URL": "https://api.perplexity.ai",
+        "SEARCH_BASE_URL": "https://api.example.com/v1",
         "SEARCH_API_KEY": "${SEARCH_API_KEY}",
-        "SEARCH_MODEL": "sonar"
+        "SEARCH_MODEL": "your-model"
       }
     }
   }
 }
 ```
 
-That's it — the client launches the server on demand. The example uses Perplexity's `sonar`
-(a search-native model); see [What to expect from different backends](#what-to-expect-from-different-backends)
-for why the backend choice matters, and [MCP client configuration](#mcp-client-configuration)
-for more clients and key-handling options.
+That's it — the client launches the server on demand. Fill in your own OpenAI-compatible
+endpoint and a **search-capable model**; see
+[What to expect from different backends](#what-to-expect-from-different-backends) for why that
+choice matters (and a concrete [Perplexity example](#backend-example-a-perplexity-search-model)),
+and [MCP client configuration](#mcp-client-configuration) for more clients and key-handling
+options.
 
 ---
 
