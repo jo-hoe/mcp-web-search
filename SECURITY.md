@@ -37,8 +37,8 @@ up to you. In rough order of preference:
    as-is and the request fails, which is a safe, obvious failure.
 2. **OS keychain / secret manager, injected at launch.** Keep the key in a managed store
    and inject it only for the server process, never on disk in cleartext:
-   - 1Password CLI: `op run -- npx mcp-websearch` (with `SEARCH_API_KEY=op://vault/item/field`)
-   - Doppler: `doppler run -- npx mcp-websearch`
+   - 1Password CLI: `op run -- npx @jo-hoe/mcp-websearch` (with `SEARCH_API_KEY=op://vault/item/field`)
+   - Doppler: `doppler run -- npx @jo-hoe/mcp-websearch`
    - HashiCorp Vault, AWS Secrets Manager / SSM, etc.
 3. **A git-ignored env file.** A `.env` loaded by your shell/direnv, or Docker's
    `--env-file`. Same plaintext-at-rest tradeoff as an inline value, but centralized and

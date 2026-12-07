@@ -17,7 +17,7 @@ tool, `web_search`. The tool forwards your query to **any OpenAI-compatible
 ## Install / run
 
 ```bash
-npx mcp-websearch
+npx @jo-hoe/mcp-websearch
 ```
 
 The server communicates over stdio and is meant to be launched by an MCP client,
@@ -155,7 +155,7 @@ checked first):
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-websearch"],
+      "args": ["-y", "@jo-hoe/mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
         "SEARCH_API_KEY": "${SEARCH_API_KEY}",
@@ -181,7 +181,7 @@ Add to Cline's MCP settings (`cline_mcp_settings.json`):
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-websearch"],
+      "args": ["-y", "@jo-hoe/mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.example.com/v1",
         "SEARCH_API_KEY": "${env:SEARCH_API_KEY}",
@@ -254,7 +254,7 @@ flowchart TD
   "mcpServers": {
     "web-search": {
       "command": "npx",
-      "args": ["-y", "mcp-websearch"],
+      "args": ["-y", "@jo-hoe/mcp-websearch"],
       "env": {
         "SEARCH_BASE_URL": "https://api.perplexity.ai",
         "SEARCH_API_KEY": "your-perplexity-key",
